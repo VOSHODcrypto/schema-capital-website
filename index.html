@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>schema</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:  #F5ECD7;
+      --ink: #2B2BDD;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Logo ─────────────────────────────────────── */
+    .logo {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 44px;
+      z-index: 100;
+    }
+
+    /* ── Graph wrapper ────────────────────────────── */
+    .graph-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 110px);
+      padding: 70px 24px 0;
+    }
+
+    #graph {
+      width: 100%;
+      max-width: 940px;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* Edges – animated draw */
+    .edge {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-dasharray: 2000;
+      stroke-dashoffset: 2000;
+    }
+    .e1 { animation: draw 1.4s cubic-bezier(.4,0,.2,1)  .15s forwards; }
+    .e2 { animation: draw 2.0s cubic-bezier(.4,0,.2,1)  .45s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+
+    /* Dots – appear when their edge tip arrives */
+    .dot { fill: var(--ink); opacity: 0; }
+    .d-p-left  { animation: appear .01s  .15s forwards; }
+    .d-p-right { animation: appear .01s  .45s forwards; }
+    .d-research{ animation: appear .01s 1.55s forwards; }
+    .d-thesis  { animation: appear .01s 2.45s forwards; }
+    @keyframes appear { to { opacity: 1; } }
+
+    /* Nodes */
+    .node { cursor: pointer; }
+
+    .node rect {
+      fill: var(--bg);
+      stroke: var(--ink);
+      stroke-width: 1.2;
+      filter: url(#rough);
+      transition: fill .22s ease;
+    }
+    .node text {
+      fill: var(--ink);
+      font-family: Georgia, serif;
+      font-size: 15px;
+      pointer-events: none;
+      transition: fill .22s ease;
+    }
+    .node:hover rect { fill: var(--ink); }
+    .node:hover text { fill: var(--bg);  }
+
+    /* ── Footer ───────────────────────────────────── */
+    footer {
+      position: fixed;
+      bottom: 36px;
+      left: 0; right: 0;
+      text-align: center;
+      font-style: italic;
+      font-size: 14px;
+      line-height: 2.1;
+      color: var(--ink);
+      letter-spacing: .01em;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Head / brain logo (top-left) ─────────────────────────── -->
+<div class="logo">
+  <svg viewBox="0 0 55 70" xmlns="http://www.w3.org/2000/svg">
+    <!--
+      Head profile facing right.
+      The outer blue path forms the silhouette including top walls.
+      The inner cream path overlays the hollow bowl interior,
+      creating the open-vessel / open-skull effect.
+    -->
+    <path d="M 8,68
+             L 8,54
+             C 5,42 6,24 13,14
+             C 16,9  17,4  23,2
+             C 31,-1 43,3  48,14
+             C 53,25 51,40 46,50
+             C 43,57 42,62 42,68
+             Z"
+          fill="#2B2BDD"/>
+    <path d="M 13,14
+             C 17,6  30,3  43,9
+             C 49,13 51,19 47,23
+             C 43,28 32,29 21,26
+             C 14,23 11,18 13,14
+             Z"
+          fill="#F5ECD7"/>
+  </svg>
+</div>
+
+<!-- ── Node graph ────────────────────────────────────────────── -->
+<div class="graph-wrap">
+  <svg id="graph" viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg">
+
+    <defs>
+      <!--
+        Subtle rough / hand-drawn edge filter.
+        Small displacement gives boxes that slightly irregular, drawn quality.
+      -->
+      <filter id="rough" x="-8%" y="-18%" width="116%" height="136%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.065"
+                      numOctaves="2" seed="4" result="noise"/>
+        <feDisplacementMap in="SourceGraphic" in2="noise"
+                           scale="1.6"
+                           xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+
+    <!--
+      ── Edges ──────────────────────────────────────────────────
+      Drawn before nodes so nodes sit on top.
+
+      portfolio LEFT  (377,130) →  research RIGHT (335,285)
+      portfolio RIGHT (522,130) →  thesis   LEFT  (620,400)
+    -->
+    <path class="edge e1"
+          d="M 377,130
+             C 308,188 286,254 335,285"/>
+
+    <path class="edge e2"
+          d="M 522,130
+             C 720,76 808,308 620,400"/>
+
+    <!-- ── Connection dots ──────────────────────────────────── -->
+    <!-- appear at each path endpoint as the line arrives        -->
+    <circle class="dot d-p-left"   cx="377" cy="130" r="4.5"/>
+    <circle class="dot d-p-right"  cx="522" cy="130" r="4.5"/>
+    <circle class="dot d-research" cx="335" cy="285" r="4.5"/>
+    <circle class="dot d-thesis"   cx="620" cy="400" r="4.5"/>
+
+    <!-- ── Nodes ────────────────────────────────────────────── -->
+
+    <!-- portfolio — top-centre -->
+    <!--
+      rect: x=377 y=108 w=145 h=44
+      left-mid  = (377, 130)   right-mid = (522, 130)
+    -->
+    <g class="node">
+      <rect x="377" y="108" width="145" height="44" rx="1.5"/>
+      <text x="449.5" y="130"
+            text-anchor="middle" dominant-baseline="middle">portfolio</text>
+    </g>
+
+    <!-- research — lower-left -->
+    <!--
+      rect: x=205 y=263 w=130 h=44
+      right-mid = (335, 285)
+    -->
+    <g class="node">
+      <rect x="205" y="263" width="130" height="44" rx="1.5"/>
+      <text x="270" y="285"
+            text-anchor="middle" dominant-baseline="middle">research</text>
+    </g>
+
+    <!-- thesis — lower-right -->
+    <!--
+      rect: x=620 y=378 w=120 h=44
+      left-mid  = (620, 400)
+    -->
+    <g class="node">
+      <rect x="620" y="378" width="120" height="44" rx="1.5"/>
+      <text x="680" y="400"
+            text-anchor="middle" dominant-baseline="middle">thesis</text>
+    </g>
+
+  </svg>
+</div>
+
+<!-- ── Footer ───────────────────────────────────────────────── -->
+<footer>
+  <div>schema</div>
+  <div>contact: @mikhryc0x</div>
+  <div>2026</div>
+</footer>
+
+</body>
+</html>
